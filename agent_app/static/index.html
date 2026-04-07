@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferreycorp AI Agent</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <p class="eyebrow">Ferreycorp</p>
+        <h1>Agente Conversacional</h1>
+        <p class="subtle">Consultas en lenguaje natural sobre propensión de compra, lift y segmentos.</p>
+      </div>
+
+      <section class="card">
+        <h2>Acceso</h2>
+        <label>Clave demo</label>
+        <div class="grid two">
+          <input id="accessCode" placeholder="Ingresa la clave compartida">
+          <button id="loginButton" type="button">Obtener acceso</button>
+        </div>
+        <label>Bearer token</label>
+        <textarea id="token" rows="4" placeholder="Pega aqui tu JWT. Si AUTH_MODE=disabled, puede quedar vacio."></textarea>
+        <div class="grid two">
+          <div>
+            <label>Session ID</label>
+            <input id="sessionId" value="demo-session">
+          </div>
+          <div>
+            <label>User ID</label>
+            <input id="userId" value="demo-user">
+          </div>
+        </div>
+        <label>Rol</label>
+        <select id="role">
+          <option value="commercial">commercial</option>
+          <option value="marketing">marketing</option>
+          <option value="admin" selected>admin</option>
+        </select>
+      </section>
+
+      <section class="card">
+        <h2>Acciones Rapidas</h2>
+        <div id="quickActions" class="chips"></div>
+      </section>
+
+      <section class="card">
+        <h2>KPIs del Modelo</h2>
+        <div id="metrics" class="metrics-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Modo Demo</h2>
+        <div id="budgetNotice" class="subtle">Cargando configuración de presupuesto...</div>
+      </section>
+    </aside>
+
+    <main class="workspace">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Web Chat Interno</p>
+          <h2>Analitica conversacional sobre scores ya calculados</h2>
+        </div>
+        <button id="refreshMetrics" class="ghost">Refrescar KPIs</button>
+      </section>
+
+      <section class="chat card">
+        <div id="messages" class="messages"></div>
+        <div class="composer">
+          <div id="versionMeta" class="subtle"></div>
+          <textarea id="messageInput" rows="3" placeholder="Ejemplo: Filtra visitas con probabilidad mayor a 0.7 y edad entre 30 y 45."></textarea>
+          <div class="composer-actions">
+            <button id="sendButton">Enviar Consulta</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="results card">
+        <div class="results-head">
+          <div>
+            <p class="eyebrow">Resultado</p>
+            <h2>Filtros, resumen y preview</h2>
+          </div>
+          <a id="exportLink" class="ghost hidden" target="_blank" rel="noreferrer">Descargar CSV</a>
+        </div>
+
+        <div id="filters" class="chips chips-wide"></div>
+        <div id="summary" class="summary-grid"></div>
+        <div class="table-wrap">
+          <table id="resultTable">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

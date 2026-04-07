@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.env
+envs/.env
+envs/gcp_cloud_run.env
+envs/gcp_cloud_run.env.example
+ferrey_agent.db
+exports/
+.pytest_cache/
+demas
+

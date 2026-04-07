@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ferreycorp AI Agent — Propensión de Compra</title>
+    <meta name="description"
+        content="Agente de IA conversacional para consultar el modelo de propensión de compra de Ferreycorp en tiempo real.">
+    <link rel="stylesheet" href="styles2.css">
+    <link rel="icon" href="cropped-favicon-180x180.png" type="image/png">
+</head>
+
+<body>
+
+    <div class="app">
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebarOverlay" class="overlay"></div>
+
+        <!-- ============ TOPBAR ============ -->
+        <header class="topbar">
+            <div class="topbar-brand">
+                <button id="btnToggleSidebar" class="btn btn-secondary btn-sm mobile-only" type="button" aria-label="Abrir menú" style="margin-right: 8px; padding: 6px;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+                </button>
+                <img src="images.png" alt="Ferreycorp Logo">
+                <span class="topbar-title">AI Assistant · Propensión de Compra</span>
+            </div>
+            <div class="topbar-actions">
+                <span class="topbar-badge desktop-only">Agente activo</span>
+                <button id="btnHealth" class="btn btn-secondary btn-sm" type="button">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                    </svg>
+                    Probar conexión
+                </button>
+            </div>
+        </header>
+
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar">
+
+            <!-- Connection -->
+            <div class="sidebar-section">
+                <p class="sidebar-section-title">Conexión</p>
+                <div class="sidebar-group">
+                    <div>
+                        <span class="field-label">API Base</span>
+                        <input id="apiBase" class="input"
+                            value="https://ferrey-agent-api-457727590001.southamerica-east1.run.app">
+                    </div>
+                    <div>
+                        <span class="field-label">Clave Demo</span>
+                        <div class="field-row">
+                            <input id="accessCode" class="input" placeholder="Clave compartida" style="flex:1">
+                            <button id="btnLogin" class="btn btn-outline-green btn-sm" type="button">Acceder</button>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="field-label">Bearer Token</span>
+                        <textarea id="token" class="textarea" rows="2" placeholder="Pega aquí tu token JWT…"></textarea>
+                    </div>
+                    <div class="field-grid">
+                        <div>
+                            <span class="field-label">Session ID</span>
+                            <input id="sessionId" class="input" value="demo-session">
+                        </div>
+                        <div>
+                            <span class="field-label">User ID</span>
+                            <input id="userId" class="input" value="demo-admin">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Prompts -->
+            <div class="sidebar-section">
+                <p class="sidebar-section-title">Consultas rápidas</p>
+                <div class="sidebar-group">
+                    <div id="quickPrompts" class="prompts-list"></div>
+                </div>
+            </div>
+
+            <!-- Model KPIs -->
+            <div class="sidebar-section">
+                <p class="sidebar-section-title">KPIs del Modelo</p>
+                <div class="sidebar-group">
+                    <div id="modelMetrics" class="kpi-grid"></div>
+                    <button id="btnRefreshMetrics" class="btn btn-secondary btn-sm" type="button" style="width:100%">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M23 4v6h-6" />
+                            <path d="M1 20v-6h6" />
+                            <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+                        </svg>
+                        Refrescar KPIs
+                    </button>
+                </div>
+            </div>
+
+            <!-- Demo mode -->
+            <div class="sidebar-section">
+                <p class="sidebar-section-title">Modo Demo</p>
+                <div class="sidebar-group">
+                    <p id="budgetNotice" style="font-size:0.76rem;color:var(--text-muted);line-height:1.45">Cargando
+                        configuración…</p>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- ============ MAIN ============ -->
+        <main class="main">
+
+            <!-- Hero -->
+            <div class="hero">
+                <div class="hero-text">
+                    <h2>Consulta inteligente de segmentos y predicciones</h2>
+                    <p>Usa lenguaje natural para explorar filtros, métricas de lift, segmentación y exportaciones.</p>
+                    <p id="versionMeta" class="version-meta"></p>
+                </div>
+            </div>
+
+            <!-- Chat -->
+            <div class="chat-container">
+                <div id="messages" class="messages"></div>
+
+                <div class="chat-input-area">
+                    <div class="chat-input-wrapper">
+                        <textarea id="message" class="textarea" rows="2"
+                            placeholder="Ejemplo: Muéstrame clientes con alta propensión y promo de marca 5…"></textarea>
+                        <button id="btnSend" class="btn btn-send" type="button">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                            </svg>
+                            Enviar
+                        </button>
+                    </div>
+                    <span id="status" class="chat-status"></span>
+                </div>
+            </div>
+
+            <!-- Results Panel (hidden by default, shown after query) -->
+            <section id="resultsPanel" class="results-panel hidden">
+                <div class="results-header">
+                    <h3>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" style="vertical-align:-2px;margin-right:6px">
+                            <rect x="3" y="3" width="7" height="7" />
+                            <rect x="14" y="3" width="7" height="7" />
+                            <rect x="3" y="14" width="7" height="7" />
+                            <rect x="14" y="14" width="7" height="7" />
+                        </svg>
+                        Resultados estructurados
+                    </h3>
+                    <div style="display:flex;gap:8px;align-items:center">
+                        <a id="exportLink" class="link-btn hidden" target="_blank" rel="noreferrer">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" y1="15" x2="12" y2="3" />
+                            </svg>
+                            Descargar CSV
+                        </a>
+                    </div>
+                </div>
+                <div class="results-body">
+                    <div id="appliedFilters" class="filter-chips"></div>
+                    <div id="summaryMetrics" class="summary-metrics"></div>
+                    <div class="table-container">
+                        <table>
+                            <thead id="tableHead"></thead>
+                            <tbody id="tableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ============ JAVASCRIPT ============ -->
+    <script>
+        /* ---- Quick prompts ---- */
+        const prompts = [
+            "¿Qué porcentaje de compras captura el top 30%?",
+            "Muéstrame clientes con alta propensión y promo de marca 5.",
+            "Filtra visitas con probabilidad mayor a 0.7 y edad entre 30 y 45.",
+            "¿Qué segmento tiene mayor conversión?",
+            "Dame los 20 clientes con mayor probabilidad media de compra.",
+        ];
+
+        /* ---- DOM refs ---- */
+        const el = {
+            apiBase: document.getElementById("apiBase"),
+            accessCode: document.getElementById("accessCode"),
+            token: document.getElementById("token"),
+            sessionId: document.getElementById("sessionId"),
+            userId: document.getElementById("userId"),
+            quickPrompts: document.getElementById("quickPrompts"),
+            modelMetrics: document.getElementById("modelMetrics"),
+            budgetNotice: document.getElementById("budgetNotice"),
+            versionMeta: document.getElementById("versionMeta"),
+            messages: document.getElementById("messages"),
+            message: document.getElementById("message"),
+            btnSend: document.getElementById("btnSend"),
+            btnLogin: document.getElementById("btnLogin"),
+            btnHealth: document.getElementById("btnHealth"),
+            btnRefreshMetrics: document.getElementById("btnRefreshMetrics"),
+            status: document.getElementById("status"),
+            resultsPanel: document.getElementById("resultsPanel"),
+            appliedFilters: document.getElementById("appliedFilters"),
+            summaryMetrics: document.getElementById("summaryMetrics"),
+            tableHead: document.getElementById("tableHead"),
+            tableBody: document.getElementById("tableBody"),
+            exportLink: document.getElementById("exportLink"),
+            sidebar: document.querySelector(".sidebar"),
+            sidebarOverlay: document.getElementById("sidebarOverlay"),
+            btnToggleSidebar: document.getElementById("btnToggleSidebar")
+        };
+
+        /* ---- Local storage ---- */
+        function saveLocalConfig() {
+            localStorage.setItem("ferrey_api_base", el.apiBase.value.trim());
+            localStorage.setItem("ferrey_access_code", el.accessCode.value.trim());
+            localStorage.setItem("ferrey_token", el.token.value);
+            localStorage.setItem("ferrey_session", el.sessionId.value.trim());
+            localStorage.setItem("ferrey_user", el.userId.value.trim());
+        }
+
+        function loadLocalConfig() {
+            el.apiBase.value = localStorage.getItem("ferrey_api_base") || "https://ferrey-agent-api-457727590001.southamerica-east1.run.app";
+            el.accessCode.value = localStorage.getItem("ferrey_access_code") || "";
+            el.token.value = localStorage.getItem("ferrey_token") || "";
+            el.sessionId.value = localStorage.getItem("ferrey_session") || "demo-session";
+            el.userId.value = localStorage.getItem("ferrey_user") || "demo-admin";
+        }
+
+        /* ---- Chat helpers ---- */
+        function escapeHtml(text) {
+            return (text || "")
+                .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+        }
+
+        function formatMessage(text) {
+            const escaped = escapeHtml(text);
+            const lines = escaped.split(/\r?\n/);
+            let html = "", inList = false;
+            const closeList = () => { if (inList) { html += "</ul>"; inList = false; } };
+            for (const rawLine of lines) {
+                const line = rawLine.trim();
+                if (!line) { closeList(); continue; }
+                const formatted = line.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+                if (formatted.startsWith("- ")) {
+                    if (!inList) { html += "<ul>"; inList = true; }
+                    html += `<li>${formatted.slice(2)}</li>`;
+                } else { closeList(); html += `<p>${formatted}</p>`; }
+            }
+            closeList();
+            return html || `<p>${escaped}</p>`;
+        }
+
+        function addMessage(role, text) {
+            const bubble = document.createElement("div");
+            bubble.className = `bubble ${role}`;
+            bubble.innerHTML = formatMessage(text);
+            el.messages.appendChild(bubble);
+            el.messages.scrollTop = el.messages.scrollHeight;
+        }
+
+        function setStatus(text) { el.status.textContent = text || ""; }
+
+        /* ---- API helpers ---- */
+        function headers() {
+            const auth = el.token.value.trim();
+            const base = { "Content-Type": "application/json" };
+            if (auth) base["Authorization"] = `Bearer ${auth}`;
+            return base;
+        }
+
+        async function api(path, options = {}) {
+            const base = el.apiBase.value.trim().replace(/\/$/, "");
+            const response = await fetch(`${base}${path}`, {
+                ...options,
+                headers: { ...headers(), ...(options.headers || {}) }
+            });
+            if (!response.ok) {
+                let detail = "No se pudo completar la solicitud.";
+                try { const p = await response.json(); detail = p.detail || detail; } catch (_) { }
+                throw new Error(detail);
+            }
+            return response;
+        }
+
+        /* ---- Render helpers ---- */
+        function formatValue(v) {
+            return typeof v === "number" ? Number(v).toLocaleString("es-PE", { maximumFractionDigits: 6 }) : v;
+        }
+
+        function renderKPIs(container, data, isSmall = false) {
+            container.innerHTML = "";
+            Object.entries(data || {}).forEach(([key, value]) => {
+                const card = document.createElement("div");
+                card.className = isSmall ? "kpi-card" : "summary-metric";
+                card.innerHTML = `<span class="label ${isSmall ? 'kpi-label' : ''}">${key}</span><span class="${isSmall ? 'kpi-value' : 'value'}">${formatValue(value)}</span>`;
+                container.appendChild(card);
+            });
+        }
+
+        function renderFilters(filters) {
+            el.appliedFilters.innerHTML = "";
+            if (!filters || !filters.length) {
+                el.appliedFilters.innerHTML = '<span class="filter-chip">Sin filtros explícitos</span>';
+                return;
+            }
+            filters.forEach(f => {
+                const chip = document.createElement("span");
+                chip.className = "filter-chip";
+                const val = Array.isArray(f.value) ? f.value.join(" – ") : f.value;
+                chip.textContent = `${f.field} ${f.operator} ${val}`;
+                el.appliedFilters.appendChild(chip);
+            });
+        }
+
+        function renderTable(rows) {
+            el.tableHead.innerHTML = "";
+            el.tableBody.innerHTML = "";
+            if (!rows || !rows.length) return;
+            const cols = Object.keys(rows[0]);
+            const trH = document.createElement("tr");
+            cols.forEach(c => { const th = document.createElement("th"); th.textContent = c; trH.appendChild(th); });
+            el.tableHead.appendChild(trH);
+            rows.forEach(row => {
+                const tr = document.createElement("tr");
+                cols.forEach(c => { const td = document.createElement("td"); td.textContent = formatValue(row[c]); tr.appendChild(td); });
+                el.tableBody.appendChild(tr);
+            });
+        }
+
+        /* ---- API calls ---- */
+        async function loadHealth() {
+            setStatus("Validando conexión…");
+            try {
+                const r = await api("/api/health", { method: "GET" });
+                const d = await r.json();
+                setStatus(`✓ Conectado: ${d.app} (${d.env})`);
+            } catch (e) { setStatus(e.message); }
+        }
+
+        async function loadVersion() {
+            try {
+                const r = await api("/api/version", { method: "GET" });
+                const d = await r.json();
+                el.versionMeta.textContent = `Proveedor: ${d.llm_provider} · Modelo: ${d.openai_model}`;
+                if (d.budget_guardrails_enabled === "true") {
+                    el.budgetNotice.textContent = `${d.budget_notice} Límite: ${d.session_query_limit} consultas, máx. ${d.max_user_message_chars} caracteres.`;
+                } else {
+                    el.budgetNotice.textContent = "Sin restricciones de presupuesto activas.";
+                }
+                if (d.demo_access_enabled === "true") el.budgetNotice.textContent += " Acceso con clave demo disponible.";
+            } catch (e) {
+                el.versionMeta.textContent = "";
+                el.budgetNotice.textContent = `No se pudo cargar la config: ${e.message}`;
+            }
+        }
+
+        async function loginWithAccessCode() {
+            const code = el.accessCode.value.trim();
+            if (!code) { addMessage("assistant", "Ingresa la clave demo para generar el acceso."); return; }
+            saveLocalConfig();
+            try {
+                const r = await api("/api/demo/login", {
+                    method: "POST",
+                    body: JSON.stringify({ access_code: code, user_name: el.userId.value.trim() || "demo-user" })
+                });
+                const d = await r.json();
+                el.token.value = d.token;
+                el.userId.value = d.user_id;
+                saveLocalConfig();
+                addMessage("assistant", "Acceso generado correctamente. El token está listo.");
+            } catch (e) { addMessage("assistant", `Error: ${e.message}`); }
+        }
+
+        async function loadMetrics() {
+            try {
+                const r = await api("/api/metrics/summary", { method: "GET" });
+                const d = await r.json();
+                renderKPIs(el.modelMetrics, {
+                    roc_auc: d.roc_auc, f1: d.f1, precision: d.precision,
+                    recall: d.recall, top30_recall: d.top30_recall, top30_lift: d.top30_lift
+                }, true);
+            } catch (e) { renderKPIs(el.modelMetrics, { error: e.message }, true); }
+        }
+
+        async function sendMessage() {
+            const msg = el.message.value.trim();
+            if (!msg) return;
+            const maxMatch = el.budgetNotice.textContent.match(/(\d+)\s+caracteres/);
+            if (maxMatch && msg.length > Number(maxMatch[1])) {
+                addMessage("assistant", `Reduce tu consulta a menos de ${maxMatch[1]} caracteres.`);
+                return;
+            }
+            saveLocalConfig();
+            addMessage("user", msg);
+            setStatus("Consultando agente…");
+            el.message.value = "";
+            try {
+                const r = await api("/api/chat/query", {
+                    method: "POST",
+                    body: JSON.stringify({
+                        session_id: el.sessionId.value.trim(),
+                        user_id: el.userId.value.trim(),
+                        role: "admin", message: msg
+                    })
+                });
+                const d = await r.json();
+                addMessage("assistant", d.answer || "Consulta procesada.");
+
+                /* Show results panel */
+                const hasResults = (d.filters_applied?.length) || Object.keys(d.summary_metrics || {}).length || (d.table_preview?.length);
+                if (hasResults) {
+                    el.resultsPanel.classList.remove("hidden");
+                    renderFilters(d.filters_applied || []);
+                    renderKPIs(el.summaryMetrics, d.summary_metrics || {});
+                    renderTable(d.table_preview || []);
+                }
+
+                if (d.export_token) {
+                    const base = el.apiBase.value.trim().replace(/\/$/, "");
+                    el.exportLink.href = `${base}/api/exports/${d.export_token}`;
+                    el.exportLink.classList.remove("hidden");
+                } else {
+                    el.exportLink.classList.add("hidden");
+                    el.exportLink.removeAttribute("href");
+                }
+                setStatus("✓ Consulta completada.");
+            } catch (e) {
+                addMessage("assistant", `Error: ${e.message}`);
+                setStatus(e.message);
+            }
+        }
+
+        /* ---- Init ---- */
+        function initQuickPrompts() {
+            prompts.forEach(prompt => {
+                const btn = document.createElement("button");
+                btn.className = "prompt-chip";
+                btn.type = "button";
+                btn.textContent = prompt;
+                btn.addEventListener("click", () => { el.message.value = prompt; el.message.focus(); });
+                el.quickPrompts.appendChild(btn);
+            });
+        }
+
+        el.btnSend.addEventListener("click", sendMessage);
+        el.btnLogin.addEventListener("click", loginWithAccessCode);
+        el.btnHealth.addEventListener("click", () => { saveLocalConfig(); loadHealth(); });
+        el.btnRefreshMetrics.addEventListener("click", () => { saveLocalConfig(); loadMetrics(); });
+        el.btnToggleSidebar.addEventListener("click", () => {
+            el.sidebar.classList.add("active");
+            el.sidebarOverlay.classList.add("active");
+        });
+        el.sidebarOverlay.addEventListener("click", () => {
+            el.sidebar.classList.remove("active");
+            el.sidebarOverlay.classList.remove("active");
+        });
+        el.message.addEventListener("keydown", e => {
+            if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+        });
+
+        loadLocalConfig();
+        initQuickPrompts();
+        addMessage("assistant", "¡Hola! Soy el asistente de IA de Ferreycorp. Puedo ayudarte a consultar predicciones del modelo de propensión de compra, aplicar filtros y exportar datos. ¿En qué puedo ayudarte?");
+        loadHealth();
+        loadVersion();
+        loadMetrics();
+
+        // Open sidebar by default on mobile
+        if (window.innerWidth <= 900) {
+            el.sidebar.classList.add("active");
+            el.sidebarOverlay.classList.add("active");
+        }
+    </script>
+</body>
+
+</html>

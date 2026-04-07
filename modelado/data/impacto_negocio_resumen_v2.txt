@@ -1,0 +1,26 @@
+MODELO DE PROPENSION DE COMPRA - IMPACTO DE NEGOCIO V2
+
+Archivo evaluado: compras_data_predicciones_v2.csv
+Threshold operativo: 0.30999999999999994
+
+Metricas operativas del scoring:
+- ROC-AUC: 0.8868
+- F1-score: 0.6944
+- Precision: 0.6604
+- Recall: 0.7320
+- Accuracy: 0.8393
+
+Segmentacion y captura de valor:
+- Tasa base de compra: 24.94%
+- Clientes Media-Alta + Alta: 33 (6.60%)
+- Conversion promedio en clientes Media-Alta + Alta: 67.45%
+- Incremento relativo de conversion en clientes priorizados: 170.45%
+
+Top-N scoreado:
+- Top 10%: precision 90.87%, recall 36.43%, lift 3.64x
+- Top 20%: precision 76.44%, recall 61.29%, lift 3.06x
+- Top 30%: precision 63.21%, recall 76.03%, lift 2.53x
+
+Insight principal:
+- Contactando el 30% superior de visitas se captura 76.03% de las compras observadas.
+- Esto implica una reduccion potencial de cobertura de 70% frente a una estrategia masiva.
